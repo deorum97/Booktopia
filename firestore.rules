@@ -1,0 +1,122 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // El dueño de la lista solo concede acceso aceptando su propia copia de la amistad.
+    function isAcceptedFriend(ownerUid) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(ownerUid)/friends/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(ownerUid)/friends/$(request.auth.uid)).data.status == 'accepted';
+    }
+
+    // Las dos partes de una sugerencia: quien la envía y quien la recibe.
+    function isSuggestionPeer() {
+      return signedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+    }
+
+    // El libro, los nombres, la dirección y la fecha siguen siendo los mismos.
+    // (`affectedKeys().hasOnly` no siempre ve un mapa reemplazado entero.)
+    function suggestionKeepsItsContent() {
+      return request.resource.data.book == resource.data.book
+        && request.resource.data.fromUid == resource.data.fromUid
+        && request.resource.data.fromName == resource.data.fromName
+        && request.resource.data.toUid == resource.data.toUid
+        && request.resource.data.toName == resource.data.toName
+        && request.resource.data.direction == resource.data.direction
+        && request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isMe(userId);
+
+      // Mis libros; un amigo aceptado puede leerlos, nunca escribir.
+      match /books/{bookId} {
+        allow read: if isMe(userId) || isAcceptedFriend(userId);
+        allow write: if isMe(userId);
+      }
+
+      // Carpetas: agrupaciones de libros por id; solo el dueño las ve y las cambia.
+      // Borrar una carpeta no toca los libros: siguen en la biblioteca.
+      match /folders/{folderId} {
+        allow read, write: if isMe(userId);
+      }
+
+      // Sugerencias: dos mitades, una en cada árbol, como las amistades.
+      // - Yo escribo la mía (enviada) y puedo crear la suya, que siempre llega
+      //   marcada como recibida, dirigida a ese árbol y conmigo como autor;
+      //   solo si esa persona me tiene aceptado como amigo.
+      // - Cada uno lee la suya. Quien la recibe toca el estado (también el de la
+      //   mitad ajena, para que el que la envió vea que se ha añadido), pero
+      //   nunca el libro, los nombres ni la dirección.
+      match /suggestions/{suggestionId} {
+        allow read: if isMe(userId);
+
+        allow create: if (isMe(userId)
+            && request.resource.data.direction == 'sent'
+            && request.resource.data.fromUid == request.auth.uid)
+          || (signedIn()
+            && request.resource.data.direction == 'received'
+            && request.resource.data.fromUid == request.auth.uid
+            && request.resource.data.toUid == userId
+            && isAcceptedFriend(userId));
+
+        allow update: if isMe(userId)
+          || (isSuggestionPeer()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'updatedAt'])
+            && suggestionKeepsItsContent());
+
+        allow delete: if isMe(userId) || isSuggestionPeer();
+      }
+
+      // Amistades: cada mitad vive en la lista de uno de los dos.
+      // - Yo escribo mi copia (invitar, aceptar, borrar).
+      // - La otra persona puede crear su mitad como "recibida" y aceptar la mía,
+      //   pero nunca auto-aceptarse: la regla exige que la copia sea "sent".
+      match /friends/{friendId} {
+        allow read: if isMe(userId) || isMe(friendId);
+
+        allow create: if isMe(userId)
+          || (isMe(friendId) && request.resource.data.status == 'pending' && request.resource.data.direction == 'received');
+
+        allow update: if isMe(userId)
+          || (isMe(friendId)
+            && resource.data.direction == 'sent'
+            && resource.data.status == 'pending'
+            && request.resource.data.status == 'accepted');
+
+        allow delete: if isMe(userId) || isMe(friendId);
+      }
+    }
+
+    // Índice email → uid para poder buscar a alguien por su dirección.
+    // Solo lectura de un email concreto: no se puede listar ni enumerar.
+    match /userDirectory/{emailKey} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Índice nickname → uid (único). Igual: solo se consulta un nickname concreto.
+    match /nicknames/{nicknameKey} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Todo lo demás queda cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

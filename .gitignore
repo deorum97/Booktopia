@@ -1,0 +1,63 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# generated native folders (se regeneran con `npx expo prebuild`)
+/ios
+/android
+.kotlin/
+
+# local env files (los valores reales nunca se suben; .env.example sí)
+.env
+.env.*
+!.env.example
+
+# build artifacts (el APK lleva dentro la config de Firebase y la key de Google Books)
+*.apk
+*.aab
+*.ipa
+*.orig.*
+
+# signing / native credentials
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+
+# local tooling
+.freebuff/
+.cloud-attachments/
+
+# screenshots de pruebas (incluyen nombres de usuarios reales)
+/screenshots/
+
+# Metro
+.metro-health-check*
+
+# debug / logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+.expo-shared/
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# typescript
+*.tsbuildinfo
+
+example

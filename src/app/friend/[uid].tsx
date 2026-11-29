@@ -1,0 +1,270 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { StarRating } from '@/components/book';
+import { EmptyState, Loading, Notice, Segmented } from '@/components/ui';
+import { radius, spacing, type Palette } from '@/constants/theme';
+import { useStyles, useTheme } from '@/context/theme';
+import { useAuth } from '@/context/auth';
+import { useBooks } from '@/hooks/use-books';
+import { addBook, isSameBook } from '@/lib/books';
+import { messageForError } from '@/lib/errors';
+import type { Book, BookStatus } from '@/types/book';
+
+export default function FriendLibraryScreen() {
+  const { uid, name } = useLocalSearchParams<{ uid: string; name?: string }>();
+  const { user } = useAuth();
+  const friendUid = Array.isArray(uid) ? uid[0] : uid;
+  const friendName = (Array.isArray(name) ? name[0] : name) || 'tu amigo';
+
+  const { books, loading, error } = useBooks(friendUid);
+  const { books: myBooks } = useBooks(user?.uid);
+  const { colors } = useTheme();
+  const styles = useStyles(makeStyles);
+
+  const [status, setStatus] = useState<BookStatus>('pending');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [added, setAdded] = useState<Record<string, true>>({});
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const counts = useMemo(
+    () => ({
+      pending: books.filter((book) => book.status === 'pending').length,
+      read: books.filter((book) => book.status === 'read').length,
+    }),
+    [books]
+  );
+
+  const visibleBooks = useMemo(
+    () => books.filter((book) => book.status === status),
+    [books, status]
+  );
+
+  function alreadyInMyLibrary(book: Book) {
+    return myBooks.some((mine) =>
+      isSameBook(mine, { sourceId: book.sourceId, title: book.title, authors: book.authors })
+    );
+  }
+
+  async function handleAdd(book: Book) {
+    if (!user || busyId) return;
+    setBusyId(book.id);
+    setFeedback(null);
+    try {
+      await addBook(user.uid, {
+        title: book.title,
+        authors: book.authors,
+        synopsis: book.synopsis,
+        coverUrl: book.coverUrl,
+        source: book.source,
+        sourceId: book.sourceId,
+        status: 'pending',
+        rating: 0,
+      });
+      setAdded((previous) => ({ ...previous, [book.id]: true }));
+    } catch (addError) {
+      setFeedback(messageForError(addError));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <SafeAreaView style={styles.screen} edges={['bottom']}>
+      <Stack.Screen options={{ title: friendName }} />
+
+      <View style={styles.header}>
+        <Text style={styles.kicker}>BIBLIOTECA DE</Text>
+        <Text style={styles.title}>{friendName}</Text>
+        <Text style={styles.subtitle}>
+          {counts.pending} pendientes · {counts.read} leídos
+        </Text>
+      </View>
+
+      <View style={styles.controls}>
+        <Segmented
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: 'pending', label: 'Pendientes', count: counts.pending },
+            { value: 'read', label: 'Leídos', count: counts.read },
+          ]}
+        />
+      </View>
+
+      {feedback ? (
+        <View style={styles.noticeWrap}>
+          <Notice tone="error" title="No se pudo añadir el libro" message={feedback} />
+        </View>
+      ) : null}
+
+      {error ? (
+        <View style={styles.noticeWrap}>
+          <Notice tone="error" title="No se pudo abrir esta biblioteca" message={error} />
+        </View>
+      ) : null}
+
+      {loading ? (
+        <Loading label="Abriendo su biblioteca…" />
+      ) : (
+        <FlatList
+          data={visibleBooks}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => {
+            const isOpen = openId === item.id;
+            const inLibrary = alreadyInMyLibrary(item) || Boolean(added[item.id]);
+
+            return (
+              <View style={styles.row}>
+                <Pressable
+                  onPress={() => setOpenId(isOpen ? null : item.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${isOpen ? 'Ocultar' : 'Ver'} la sinopsis de ${item.title}`}
+                  style={({ pressed }) => [styles.rowMain, pressed ? styles.pressed : null]}>
+                  <View style={styles.rowText}>
+                    <Text style={styles.bookTitle}>{item.title}</Text>
+                    <StarRating value={item.rating} size={14} />
+                    {isOpen ? (
+                      <Text style={styles.synopsis}>
+                        {item.synopsis.trim() || 'Sin sinopsis disponible.'}
+                      </Text>
+                    ) : null}
+                  </View>
+                  <Ionicons
+                    name={isOpen ? 'chevron-up' : 'chevron-down'}
+                    size={16}
+                    color={colors.textMuted}
+                  />
+                </Pressable>
+
+                <Pressable
+                  onPress={() => handleAdd(item)}
+                  disabled={inLibrary || busyId === item.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    inLibrary ? `${item.title} ya está en tu biblioteca` : `Añadir ${item.title} a mi lista`
+                  }
+                  style={({ pressed }) => [
+                    styles.addButton,
+                    inLibrary ? styles.addButtonDone : null,
+                    pressed ? styles.pressed : null,
+                  ]}>
+                  <Ionicons
+                    name={inLibrary ? 'checkmark' : 'add'}
+                    size={20}
+                    color={inLibrary ? colors.textMuted : colors.accent}
+                  />
+                </Pressable>
+              </View>
+            );
+          }}
+          ListEmptyComponent={
+            <EmptyState
+              icon={status === 'read' ? 'checkmark-done-outline' : 'bookmarks-outline'}
+              title={status === 'read' ? 'Sin libros leídos todavía' : 'Sin pendientes todavía'}
+              message={`${friendName} no tiene libros en esta lista.`}
+            />
+          }
+        />
+      )}
+    </SafeAreaView>
+  );
+}
+
+const makeStyles = (colors: Palette) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.lg,
+      gap: 2,
+    },
+    kicker: {
+      fontSize: 11,
+      letterSpacing: 1.4,
+      fontWeight: '700',
+      color: colors.accent,
+    },
+    title: {
+      fontSize: 26,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    subtitle: {
+      fontSize: 13,
+      color: colors.textMuted,
+    },
+    controls: {
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.lg,
+    },
+    noticeWrap: {
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.md,
+    },
+    listContent: {
+      paddingHorizontal: spacing.xl,
+      paddingTop: spacing.lg,
+      paddingBottom: spacing.xxl,
+      flexGrow: 1,
+    },
+    separator: {
+      height: spacing.sm,
+    },
+    row: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      padding: spacing.md,
+    },
+    rowMain: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+    },
+    rowText: {
+      flex: 1,
+      gap: spacing.xs,
+    },
+    bookTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      lineHeight: 20,
+      color: colors.text,
+    },
+    synopsis: {
+      fontSize: 13,
+      lineHeight: 19,
+      color: colors.textMuted,
+      marginTop: spacing.xs,
+    },
+    addButton: {
+      width: 40,
+      height: 40,
+      borderRadius: radius.pill,
+      backgroundColor: colors.accentSoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    addButtonDone: {
+      backgroundColor: colors.surfaceAlt,
+    },
+    pressed: {
+      opacity: 0.7,
+    },
+  });
