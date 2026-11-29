@@ -10,6 +10,11 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // Email de la cuenta con la que se ha iniciado sesión, en minúsculas (como la clave del directorio).
+    function myEmail() {
+      return request.auth.token.email is string ? request.auth.token.email.lower() : '';
+    }
+
     // El dueño de la lista solo concede acceso aceptando su propia copia de la amistad.
     function isAcceptedFriend(ownerUid) {
       return signedIn()
@@ -84,14 +89,21 @@ service cloud.firestore {
       match /friends/{friendId} {
         allow read: if isMe(userId) || isMe(friendId);
 
+        // La solicitud recibida lleva el email real de quien la envía: no se puede
+        // hacer pasar por otra persona poniendo un email ajeno.
         allow create: if isMe(userId)
-          || (isMe(friendId) && request.resource.data.status == 'pending' && request.resource.data.direction == 'received');
+          || (isMe(friendId)
+            && request.resource.data.status == 'pending'
+            && request.resource.data.direction == 'received'
+            && request.resource.data.email == myEmail());
 
+        // Al aceptar, la otra persona solo cambia el estado y la fecha.
         allow update: if isMe(userId)
           || (isMe(friendId)
             && resource.data.direction == 'sent'
             && resource.data.status == 'pending'
-            && request.resource.data.status == 'accepted');
+            && request.resource.data.status == 'accepted'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedAt']));
 
         allow delete: if isMe(userId) || isMe(friendId);
       }
@@ -99,18 +111,35 @@ service cloud.firestore {
 
     // Índice email → uid para poder buscar a alguien por su dirección.
     // Solo lectura de un email concreto: no se puede listar ni enumerar.
+    // Cada uno solo puede registrar su propio email, y nadie puede quitarle la entrada a otro.
     match /userDirectory/{emailKey} {
       allow get: if signedIn();
       allow list: if false;
-      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && emailKey == myEmail()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == emailKey;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == emailKey;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Índice nickname → uid (único). Igual: solo se consulta un nickname concreto.
+    // Un nickname libre lo puede coger cualquiera; uno ocupado solo lo cambia su dueño.
     match /nicknames/{nicknameKey} {
       allow get: if signedIn();
       allow list: if false;
-      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.lower() == nicknameKey;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.lower() == nicknameKey;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 

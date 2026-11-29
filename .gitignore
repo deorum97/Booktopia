@@ -35,6 +35,8 @@ expo-env.d.ts
 *.mobileprovision
 google-services.json
 GoogleService-Info.plist
+# clave de firma del APK y sus contraseñas: nunca se suben
+/credentials/
 
 # local tooling
 .cloud-attachments/
