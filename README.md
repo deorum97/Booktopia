@@ -87,7 +87,10 @@ Funciona en Android 7 o superior, en móviles de 64 y de 32 bits.
 ### 1.0.0 · 27/11/2026
 - Biblioteca con Pendientes y Leídos, catálogo online, estrellas, alta manual y acceso con email.
 
+</details>
+
 ## Licencia
 
-</details>
-[MIT](LICENSE)
+© 2026 deorum97. **Todos los derechos reservados.**
+
+Puedes descargar e instalar la app, pero el código no se puede copiar, modificar, redistribuir ni presentar como propio sin permiso por escrito. Consulta [LICENSE](LICENSE).
