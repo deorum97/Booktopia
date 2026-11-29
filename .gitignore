@@ -37,7 +37,6 @@ google-services.json
 GoogleService-Info.plist
 
 # local tooling
-.freebuff/
 .cloud-attachments/
 
 # screenshots de pruebas (incluyen nombres de usuarios reales)
