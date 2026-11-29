@@ -1,134 +1,118 @@
 # Booktopia
 
-App móvil (Expo + React Native + TypeScript) para gestionar tu biblioteca personal: buscar libros en un catálogo online, añadirlos con portada y sinopsis, valorarlos con estrellas y tenerlos ordenados en **Pendientes** y **Leídos**. Los datos se guardan en **Firebase** (Auth + Firestore).
+Tu biblioteca personal en el móvil: busca libros, añádelos con portada y sinopsis, valóralos con estrellas y organízalos en **Pendientes**, **Leídos** y carpetas. Comparte tus listas con amigos y recomiéndales libros.
 
-## Qué hace
+## 📥 Descargar
 
-- **Catálogo**: búsqueda en Google Books; si no hay API key o falla la cuota, usa Open Library. Se guardan título, autor, portada y sinopsis.
-- **Lector de código de barras**: en la pestaña Añadir puedes escanear el EAN/ISBN de la contraportada con la cámara; el código se busca en el catálogo y luego decides si lo añades.
-- **Alta manual**: título (obligatorio), autor, sinopsis y portada por URL o desde la galería (comprimida y guardada en Firestore).
-- **Valoración**: 1–5 estrellas, tocando de nuevo la misma estrella se quita la valoración.
-- **Estado**: pendiente o leído, desde la tarjeta o desde el detalle.
-- **Dos listas**: pestañas Pendientes / Leídos con contadores y buscador local.
-- **Cuentas**: email + contraseña y Google.
-- **Amigos**: añade a alguien por email o por su **nickname**; cuando acepte la solicitud verás sus listas con título y estrellas, su sinopsis al tocar el libro y un `+` para añadirlo a la tuya.
-- **Vistas de la biblioteca**: lista con datos y valoración, o cuadrícula con solo las portadas; se alterna con el botón junto al buscador.
-- **Carpetas**: crea carpetas desde la biblioteca y mete o saca libros desde la ficha de cada libro. Se pueden renombrar y eliminar; al eliminar una carpeta sus libros siguen en la biblioteca.
-- **Editar un libro**: desde su ficha puedes cambiar la portada (galería o URL) y la sinopsis.
-- **Nickname**: es el nombre de la cuenta; se cambia tocándolo en Perfil y es único (no distingue mayúsculas).
+<p align="center">
+  <a href="https://github.com/deorum97/Booktopia/releases/latest/download/Booktopia.apk">
+    <img src="https://img.shields.io/badge/Descargar_APK-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Descargar el APK para Android" />
+  </a>
+</p>
 
-## Requisitos
+<p align="center">
+  <a href="https://github.com/deorum97/Booktopia/releases/latest">Última versión</a> ·
+  <a href="https://github.com/deorum97/Booktopia/releases">Todas las versiones</a>
+</p>
 
-- Node 22.13 o superior y npm.
-- Un proyecto de Firebase con **Authentication** (Email/Password y Google) y **Cloud Firestore**.
-- Opcional: API key de Google Books (Google Cloud Console → habilitar *Books API* → API key).
+**Cómo instalarlo**
 
-## Configuración
+1. Pulsa el botón de arriba desde el móvil para descargar el APK.
+2. Ábrelo. Si Android lo pide, permite instalar apps de esta fuente.
+3. Para actualizar, instala el APK nuevo encima: tu biblioteca se mantiene. La propia app te avisa cuando hay una versión nueva.
 
-1. Copia `.env.example` a `.env` y rellena los valores de Firebase:
+Funciona en Android 7 o superior, en móviles de 64 y de 32 bits.
 
-   ```
-   EXPO_PUBLIC_FIREBASE_API_KEY=...
-   EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=...
-   EXPO_PUBLIC_FIREBASE_PROJECT_ID=...
-   EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=...
-   EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
-   EXPO_PUBLIC_FIREBASE_APP_ID=...
-   EXPO_PUBLIC_GOOGLE_BOOKS_API_KEY=...
-   ```
+## ✨ Qué puedes hacer
 
-   Los encuentras en Firebase → Configuración del proyecto → Tus apps → app Web.
+- **Buscar libros** por título, autor o ISBN (Google Books, con Open Library de respaldo).
+- **Escanear el código de barras** de la contraportada para encontrar el libro al instante.
+- **Añadir a mano** cualquier libro, con portada desde la galería o por URL.
+- **Valorar** de 1 a 5 estrellas y marcar cada libro como pendiente o leído.
+- **Organizar en carpetas** y ver la biblioteca en lista o en cuadrícula de portadas.
+- **Editar** la portada y la sinopsis de cualquier libro.
+- **Amigos**: añádelos por email o nickname, mira sus listas y suma sus libros a la tuya.
+- **Sugerencias**: recomienda un libro a un amigo y recibe las suyas.
+- **Modo oscuro** y aviso automático de versiones nuevas.
 
-2. Publica las reglas de seguridad (cada usuario solo accede a su propia biblioteca):
+## 📝 Versiones
 
-   ```
-   npm install -g firebase-tools
-   firebase login
-   firebase use TU_PROJECT_ID
-   firebase deploy --only firestore:rules
-   ```
+### 1.0.14 · 29/11/2026
+- La app avisa al abrirla cuando hay una versión nueva y deja descargar el APK desde GitHub.
+- Nueva opción **Buscar actualizaciones** en Perfil.
 
-   Las reglas están en `firestore.rules`.
+### 1.0.13 · 28/11/2026
+- Sugiere libros a tus amigos desde su ficha; los recibidos aparecen en **Sugeridos** (Para ti / Enviados).
 
-3. Arranca la app:
+### 1.0.12 · 28/11/2026
+- **Modo oscuro** en toda la app, activable desde Perfil.
 
-   ```
-   npm install
-   npm start
-   ```
+### 1.0.11 · 28/11/2026
+- Modales centrados y animaciones al cambiar de lista, de vista o de estado.
 
-   - Móvil: instala **Expo Go** y escanea el QR.
-   - Navegador: pulsa `w` o ejecuta `npm run web`.
-   - Android nativo: `npx expo run:android`.
+<details>
+<summary><b>Versiones anteriores</b></summary>
 
-## Google Sign-In
+### 1.0.10 · 27/11/2026
+- Los formularios suben con el teclado y los modales se cierran al tocar fuera.
+- Mantén pulsado un libro para meterlo o sacarlo de una carpeta.
 
-El acceso con Google **no funciona en Expo Go**: el redirect de Expo Go no es aceptado por Google desde el SDK 48. Necesita un development build:
+### 1.0.9 · 27/11/2026
+- **Carpetas**: créalas, renómbralas, elimínalas y mete libros desde su ficha.
 
-1. Firebase → Authentication → habilita el proveedor **Google**.
-2. Añade la huella **SHA-1** del keystore de debug en Firebase → Configuración del proyecto → Tus apps → Android.
-3. Descarga `google-services.json` y colócalo en la raíz; añade la ruta en `app.json` (`android.googleServicesFile`) y el plugin `@react-native-google-signin/google-signin`.
-4. Rellena `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` con el client ID **Web** de Google Cloud.
-5. Compila: `npx expo run:android`.
+### 1.0.8 · 27/11/2026
+- Vista de la biblioteca en **lista** o **cuadrícula** de portadas.
 
-En la versión web del proyecto el botón de Google usa el popup de Firebase y funciona sin build nativo.
+### 1.0.7 · 27/11/2026
+- Compatibilidad con móviles de 32 bits (Android 7 o superior).
 
-## Estructura
+### 1.0.6 · 27/11/2026
+- Cambia la portada y la sinopsis de cualquier libro.
 
-```
-src/
-  app/                 rutas (expo-router)
-    (auth)/            login y registro
-    (tabs)/            biblioteca, añadir, perfil
-    book/[id].tsx      detalle del libro
-    add-manual.tsx     formulario manual
-  components/          UI reutilizable (botones, estrellas, tarjetas…)
-  context/auth.tsx     sesión y perfil
-  hooks/use-books.ts   suscripción en vivo a Firestore
-  lib/                 firebase, catálogo, CRUD y errores
-firestore.rules        reglas de seguridad
-```
+### 1.0.5 · 27/11/2026
+- El **nickname** es el nombre de la cuenta y sirve para buscar amigos.
 
-## Datos
+### 1.0.4 · 27/11/2026
+- **Amigos**: solicitudes por email y acceso a sus listas.
 
-```
-users/{uid}
-  email, displayName, photoURL, createdAt, lastLoginAt
+### 1.0.3 · 27/11/2026
+- Ventana de **Novedades** con el historial de versiones.
 
-users/{uid}/books/{bookId}
-  title, authors, synopsis, coverUrl, source, sourceId,
-  status ("pending" | "read"), rating (0–5), createdAt, updatedAt
+### 1.0.2 · 27/11/2026
+- Corregida la barra inferior, que quedaba debajo de los botones del sistema.
 
-users/{uid}/folders/{folderId}
-  name, bookIds (ids de books), createdAt, updatedAt
+### 1.0.1 · 27/11/2026
+- Primer APK instalable y acceso con Google.
 
-users/{uid}/friends/{friendUid}
-  status ("pending" | "accepted"), direction ("sent" | "received"),
-  displayName, email, createdAt
+### 1.0.0 · 27/11/2026
+- Biblioteca con Pendientes y Leídos, catálogo online, estrellas, alta manual y acceso con email.
 
-userDirectory/{email}
-  uid, displayName
+</details>
 
-nicknames/{nickname}
-  uid, nickname
-```
+## 🛠️ Desarrollo
 
-Los libros de otro usuario solo se pueden leer si en `users/{uid}/friends/{miUid}` figura
-`status: "accepted"`, y solo el dueño puede aceptar su propia solicitud.
+Hecha con **Expo + React Native + TypeScript** y **Firebase** (Auth + Firestore).
 
-## Comprobaciones
+1. Copia `.env.example` a `.env` y rellena la configuración de tu proyecto de Firebase (y, si quieres, la API key de Google Books).
+2. Publica las reglas de Firestore: `firebase deploy --only firestore:rules`.
+3. Arranca la app con `npm install` y `npm start`.
 
-```
-npm run typecheck
-npm run lint
-```
+El acceso con Google no funciona en Expo Go: necesita un development build o el APK.
 
-## Compilar el APK
+**Compilar el APK**
 
 ```
 npx expo prebuild --platform android --no-install
 cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 ```
 
-Incluye siempre `armeabi-v7a` junto a `arm64-v8a`: hay móviles de 32 bits (por ejemplo el
-Galaxy A13 con Exynos 850) en los que un APK solo arm64 no se puede instalar.
+Mantén siempre `armeabi-v7a`: sin él, el APK no se instala en móviles de 32 bits.
+
+**Publicar una versión**
+
+1. Sube la versión en `package.json` y `app.json` (también `android.versionCode`) y añade la entrada en `src/constants/changelog.ts` y en este README.
+2. Crea una Release en GitHub con el tag `vX.Y.Z` y adjunta el APK con el nombre **`Booktopia.apk`**, para que funcione el botón de descarga.
+
+## Licencia
+
+[MIT](LICENSE)
