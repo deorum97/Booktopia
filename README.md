@@ -89,4 +89,5 @@ Funciona en Android 7 o superior, en móviles de 64 y de 32 bits.
 
 ## Licencia
 
+</details>
 [MIT](LICENSE)
