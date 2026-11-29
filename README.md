@@ -12,7 +12,7 @@ Tu biblioteca personal en el móvil: busca libros, añádelos con portada y sino
 
 <p align="center">
   <a href="https://github.com/deorum97/Booktopia/releases/latest">Última versión</a> ·
-  <a href="https://github.com/deorum97/Booktopia/releases">Todas las versiones</a>
+  <a href="oldVersions/README.md">Versiones anteriores</a>
 </p>
 
 **Cómo instalarlo**
