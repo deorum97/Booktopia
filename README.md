@@ -87,32 +87,6 @@ Funciona en Android 7 o superior, en móviles de 64 y de 32 bits.
 ### 1.0.0 · 27/11/2026
 - Biblioteca con Pendientes y Leídos, catálogo online, estrellas, alta manual y acceso con email.
 
-</details>
-
-## 🛠️ Desarrollo
-
-Hecha con **Expo + React Native + TypeScript** y **Firebase** (Auth + Firestore).
-
-1. Copia `.env.example` a `.env` y rellena la configuración de tu proyecto de Firebase (y, si quieres, la API key de Google Books).
-2. Publica las reglas de Firestore: `firebase deploy --only firestore:rules`.
-3. Arranca la app con `npm install` y `npm start`.
-
-El acceso con Google no funciona en Expo Go: necesita un development build o el APK.
-
-**Compilar el APK**
-
-```
-npx expo prebuild --platform android --no-install
-cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
-```
-
-Mantén siempre `armeabi-v7a`: sin él, el APK no se instala en móviles de 32 bits.
-
-**Publicar una versión**
-
-1. Sube la versión en `package.json` y `app.json` (también `android.versionCode`) y añade la entrada en `src/constants/changelog.ts` y en este README.
-2. Crea una Release en GitHub con el tag `vX.Y.Z` y adjunta el APK con el nombre **`Booktopia.apk`**, para que funcione el botón de descarga.
-
 ## Licencia
 
 [MIT](LICENSE)
