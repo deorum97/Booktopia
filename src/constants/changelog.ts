@@ -7,6 +7,15 @@ export interface ReleaseNote {
 /** Historial completo, de la más reciente a la más antigua. Al publicar una versión nueva, añade su entrada arriba. */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: '1.0.14',
+    date: '29/11/2026',
+    changes: [
+      'Cuando sale una versión nueva, la app te avisa al abrirla y te deja descargar el APK desde GitHub.',
+      'Si eliges Más tarde, no vuelve a avisarte de esa misma versión.',
+      'En Perfil hay una opción nueva, Buscar actualizaciones, para comprobarlo cuando quieras.',
+    ],
+  },
+  {
     version: '1.0.13',
     date: '28/11/2026',
     changes: [

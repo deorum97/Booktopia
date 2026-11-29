@@ -12,6 +12,8 @@ import { fonts, radius, spacing, type Palette } from '@/constants/theme';
 import { useStyles, useTheme } from '@/context/theme';
 import { useAuth } from '@/context/auth';
 import { useBooks } from '@/hooks/use-books';
+import { UpdateModal } from '@/components/update-modal';
+import { useAppUpdate } from '@/hooks/use-app-update';
 import { useWhatsNew } from '@/hooks/use-whats-new';
 import { messageForError } from '@/lib/errors';
 import { initialsFrom } from '@/lib/format';
@@ -35,6 +37,18 @@ export default function ProfileScreen() {
   const [busy, setBusy] = useState(false);
   const [nicknameOpen, setNicknameOpen] = useState(false);
   const whatsNew = useWhatsNew({ autoOpen: false });
+  const appUpdate = useAppUpdate({ autoCheck: false });
+  const [updateStatus, setUpdateStatus] = useState<string | null>(null);
+
+  async function handleCheckUpdate() {
+    setUpdateStatus(null);
+    try {
+      const found = await appUpdate.checkNow();
+      if (!found) setUpdateStatus(`Estás al día: tienes la última versión (${currentVersion}).`);
+    } catch {
+      setUpdateStatus('No se ha podido consultar GitHub. Revisa tu conexión.');
+    }
+  }
   const { colors, isDark, setMode } = useTheme();
   const styles = useStyles(makeStyles);
 
@@ -157,6 +171,23 @@ export default function ProfileScreen() {
             </View>
             <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
           </Pressable>
+          <Pressable
+            style={styles.rowItem}
+            onPress={handleCheckUpdate}
+            disabled={appUpdate.checking}
+            accessibilityRole="button"
+            accessibilityLabel="Buscar actualizaciones">
+            <Ionicons name="cloud-download-outline" size={18} color={colors.accent} />
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>Buscar actualizaciones</Text>
+              <Text style={styles.rowSubtitle}>
+                {appUpdate.checking
+                  ? 'Consultando GitHub…'
+                  : updateStatus ?? 'Comprueba si hay un APK nuevo en GitHub.'}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+          </Pressable>
         </Card>
 
         <Button
@@ -176,6 +207,11 @@ export default function ProfileScreen() {
       />
 
       <WhatsNew visible={whatsNew.visible} onClose={whatsNew.close} />
+      <UpdateModal
+        update={appUpdate.update}
+        visible={appUpdate.visible}
+        onDismiss={appUpdate.close}
+      />
     </SafeAreaView>
   );
 }

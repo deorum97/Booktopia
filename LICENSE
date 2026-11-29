@@ -1,21 +1,35 @@
-MIT License
+Copyright (c) 2026 deorum97. Todos los derechos reservados.
 
-Copyright (c) 2026 deorum97
+Este repositorio, incluido su código fuente, diseño, imágenes, logotipos y
+demás contenido (el "Software"), es propiedad de deorum97 y está protegido por
+las leyes de propiedad intelectual.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Que el código sea visible públicamente no concede ninguna licencia sobre él.
+Salvo autorización previa y por escrito del titular, queda prohibido:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+  - copiar, reproducir o redistribuir el Software, en todo o en parte;
+  - modificarlo, adaptarlo o crear obras derivadas a partir de él;
+  - publicarlo, sublicenciarlo, venderlo o usarlo con fines comerciales;
+  - presentar el Software, o cualquier parte de él, como obra propia.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Se permite ver el código en GitHub y hacer un fork dentro de GitHub en los
+términos que exigen las Condiciones de Servicio de GitHub, sin que ello conceda
+ningún otro derecho. También se permite descargar e instalar el APK publicado
+oficialmente en las Releases de este repositorio para uso personal.
+
+EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O
+IMPLÍCITA. EN NINGÚN CASO EL TITULAR SERÁ RESPONSABLE DE NINGUNA RECLAMACIÓN,
+DAÑO U OTRA RESPONSABILIDAD DERIVADA DEL USO DEL SOFTWARE.
+
+Para solicitar permisos, abre un issue en el repositorio.
+
+---
+
+Copyright (c) 2026 deorum97. All rights reserved.
+
+This repository and its contents are proprietary. No license is granted to copy,
+modify, distribute, sell or claim as your own any part of it without prior
+written permission from the copyright holder. Viewing and forking on GitHub are
+allowed only as required by the GitHub Terms of Service. The official APK
+published in this repository's Releases may be downloaded and installed for
+personal use.
