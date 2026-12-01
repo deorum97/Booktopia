@@ -7,6 +7,11 @@ export interface ReleaseNote {
 /** Historial completo, de la más reciente a la más antigua. Al publicar una versión nueva, añade su entrada arriba. */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: '1.0.16.1',
+    date: '01/12/2026',
+    changes: ['Versión de prueba para comprobar el aviso de actualización. No trae cambios.'],
+  },
+  {
     version: '1.0.16',
     date: '01/12/2026',
     changes: [

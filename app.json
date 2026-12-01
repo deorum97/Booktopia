@@ -2,7 +2,7 @@
   "expo": {
     "name": "Booktopia",
     "slug": "booktopia",
-    "version": "1.0.16",
+    "version": "1.0.16.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "booktopia",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.booktopia.app",
-      "versionCode": 17,
+      "versionCode": 18,
       "adaptiveIcon": {
         "backgroundColor": "#FBF6EE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
