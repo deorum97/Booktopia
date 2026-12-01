@@ -7,6 +7,15 @@ export interface ReleaseNote {
 /** Historial completo, de la más reciente a la más antigua. Al publicar una versión nueva, añade su entrada arriba. */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: '1.0.15',
+    date: '01/12/2026',
+    changes: [
+      'En la biblioteca de un amigo hay una pestaña nueva, En común, con los libros que tenéis los dos.',
+      'Cada libro en común muestra si lo tienes pendiente o leído y tu puntuación, junto a las suyas.',
+      'La cabecera de su biblioteca dice también cuántos libros compartís.',
+    ],
+  },
+  {
     version: '1.0.14',
     date: '29/11/2026',
     changes: [

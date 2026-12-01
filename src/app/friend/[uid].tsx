@@ -14,6 +14,12 @@ import { addBook, isSameBook } from '@/lib/books';
 import { messageForError } from '@/lib/errors';
 import type { Book, BookStatus } from '@/types/book';
 
+type Tab = BookStatus | 'common';
+
+function statusLabel(status: BookStatus) {
+  return status === 'read' ? 'Leído' : 'Pendiente';
+}
+
 export default function FriendLibraryScreen() {
   const { uid, name } = useLocalSearchParams<{ uid: string; name?: string }>();
   const { user } = useAuth();
@@ -25,30 +31,57 @@ export default function FriendLibraryScreen() {
   const { colors } = useTheme();
   const styles = useStyles(makeStyles);
 
-  const [status, setStatus] = useState<BookStatus>('pending');
+  const [tab, setTab] = useState<Tab>('pending');
   const [openId, setOpenId] = useState<string | null>(null);
   const [added, setAdded] = useState<Record<string, true>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  // Para cada libro del amigo, el mismo libro en mi biblioteca (si lo tengo).
+  const myCopies = useMemo(() => {
+    const copies = new Map<string, Book>();
+    for (const book of books) {
+      const mine = myBooks.find((candidate) => isSameBook(candidate, book));
+      if (mine) copies.set(book.id, mine);
+    }
+    return copies;
+  }, [books, myBooks]);
+
   const counts = useMemo(
     () => ({
       pending: books.filter((book) => book.status === 'pending').length,
       read: books.filter((book) => book.status === 'read').length,
+      common: myCopies.size,
     }),
-    [books]
+    [books, myCopies]
   );
 
   const visibleBooks = useMemo(
-    () => books.filter((book) => book.status === status),
-    [books, status]
+    () =>
+      tab === 'common'
+        ? books.filter((book) => myCopies.has(book.id))
+        : books.filter((book) => book.status === tab),
+    [books, myCopies, tab]
   );
 
-  function alreadyInMyLibrary(book: Book) {
-    return myBooks.some((mine) =>
-      isSameBook(mine, { sourceId: book.sourceId, title: book.title, authors: book.authors })
-    );
-  }
+  const emptyState =
+    tab === 'common'
+      ? {
+          icon: 'people-outline' as const,
+          title: 'Ningún libro en común todavía',
+          message: `Cuando ${friendName} y tú tengáis el mismo libro, aparecerá aquí.`,
+        }
+      : tab === 'read'
+        ? {
+            icon: 'checkmark-done-outline' as const,
+            title: 'Sin libros leídos todavía',
+            message: `${friendName} no tiene libros en esta lista.`,
+          }
+        : {
+            icon: 'bookmarks-outline' as const,
+            title: 'Sin pendientes todavía',
+            message: `${friendName} no tiene libros en esta lista.`,
+          };
 
   async function handleAdd(book: Book) {
     if (!user || busyId) return;
@@ -81,17 +114,18 @@ export default function FriendLibraryScreen() {
         <Text style={styles.kicker}>BIBLIOTECA DE</Text>
         <Text style={styles.title}>{friendName}</Text>
         <Text style={styles.subtitle}>
-          {counts.pending} pendientes · {counts.read} leídos
+          {counts.pending} pendientes · {counts.read} leídos · {counts.common} en común
         </Text>
       </View>
 
       <View style={styles.controls}>
         <Segmented
-          value={status}
-          onChange={setStatus}
+          value={tab}
+          onChange={setTab}
           options={[
             { value: 'pending', label: 'Pendientes', count: counts.pending },
             { value: 'read', label: 'Leídos', count: counts.read },
+            { value: 'common', label: 'En común', count: counts.common },
           ]}
         />
       </View>
@@ -119,7 +153,9 @@ export default function FriendLibraryScreen() {
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => {
             const isOpen = openId === item.id;
-            const inLibrary = alreadyInMyLibrary(item) || Boolean(added[item.id]);
+            const myCopy = myCopies.get(item.id);
+            const inLibrary = Boolean(myCopy) || Boolean(added[item.id]);
+            const showComparison = tab === 'common' && myCopy;
 
             return (
               <View style={styles.row}>
@@ -130,7 +166,24 @@ export default function FriendLibraryScreen() {
                   style={({ pressed }) => [styles.rowMain, pressed ? styles.pressed : null]}>
                   <View style={styles.rowText}>
                     <Text style={styles.bookTitle}>{item.title}</Text>
-                    <StarRating value={item.rating} size={14} />
+                    {showComparison ? (
+                      <View style={styles.comparison}>
+                        <View style={styles.comparisonRow}>
+                          <Text style={styles.comparisonLabel} numberOfLines={1}>
+                            Tú · {statusLabel(myCopy.status)}
+                          </Text>
+                          <StarRating value={myCopy.rating} size={13} />
+                        </View>
+                        <View style={styles.comparisonRow}>
+                          <Text style={styles.comparisonLabel} numberOfLines={1}>
+                            {friendName} · {statusLabel(item.status)}
+                          </Text>
+                          <StarRating value={item.rating} size={13} />
+                        </View>
+                      </View>
+                    ) : (
+                      <StarRating value={item.rating} size={14} />
+                    )}
                     {isOpen ? (
                       <Text style={styles.synopsis}>
                         {item.synopsis.trim() || 'Sin sinopsis disponible.'}
@@ -144,32 +197,36 @@ export default function FriendLibraryScreen() {
                   />
                 </Pressable>
 
-                <Pressable
-                  onPress={() => handleAdd(item)}
-                  disabled={inLibrary || busyId === item.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    inLibrary ? `${item.title} ya está en tu biblioteca` : `Añadir ${item.title} a mi lista`
-                  }
-                  style={({ pressed }) => [
-                    styles.addButton,
-                    inLibrary ? styles.addButtonDone : null,
-                    pressed ? styles.pressed : null,
-                  ]}>
-                  <Ionicons
-                    name={inLibrary ? 'checkmark' : 'add'}
-                    size={20}
-                    color={inLibrary ? colors.textMuted : colors.accent}
-                  />
-                </Pressable>
+                {tab === 'common' ? null : (
+                  <Pressable
+                    onPress={() => handleAdd(item)}
+                    disabled={inLibrary || busyId === item.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      inLibrary
+                        ? `${item.title} ya está en tu biblioteca`
+                        : `Añadir ${item.title} a mi lista`
+                    }
+                    style={({ pressed }) => [
+                      styles.addButton,
+                      inLibrary ? styles.addButtonDone : null,
+                      pressed ? styles.pressed : null,
+                    ]}>
+                    <Ionicons
+                      name={inLibrary ? 'checkmark' : 'add'}
+                      size={20}
+                      color={inLibrary ? colors.textMuted : colors.accent}
+                    />
+                  </Pressable>
+                )}
               </View>
             );
           }}
           ListEmptyComponent={
             <EmptyState
-              icon={status === 'read' ? 'checkmark-done-outline' : 'bookmarks-outline'}
-              title={status === 'read' ? 'Sin libros leídos todavía' : 'Sin pendientes todavía'}
-              message={`${friendName} no tiene libros en esta lista.`}
+              icon={emptyState.icon}
+              title={emptyState.title}
+              message={emptyState.message}
             />
           }
         />
@@ -246,6 +303,20 @@ const makeStyles = (colors: Palette) =>
       fontWeight: '700',
       lineHeight: 20,
       color: colors.text,
+    },
+    comparison: {
+      gap: 4,
+    },
+    comparisonRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    comparisonLabel: {
+      flexShrink: 1,
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.textMuted,
     },
     synopsis: {
       fontSize: 13,
