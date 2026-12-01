@@ -120,7 +120,10 @@ export function Segmented<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             style={[styles.segment, active ? styles.segmentActive : null]}>
-            <Text style={[styles.segmentLabel, active ? styles.segmentLabelActive : null]}>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={[styles.segmentLabel, active ? styles.segmentLabelActive : null]}>
               {option.label}
             </Text>
             {typeof option.count === 'number' ? (
@@ -295,6 +298,7 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.surface,
     },
     segmentLabel: {
+      flexShrink: 1,
       fontSize: 14,
       fontWeight: '600',
       color: colors.textMuted,
