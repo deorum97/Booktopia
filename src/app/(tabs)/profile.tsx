@@ -18,19 +18,6 @@ import { useWhatsNew } from '@/hooks/use-whats-new';
 import { messageForError } from '@/lib/errors';
 import { initialsFrom } from '@/lib/format';
 
-const infoRows = [
-  {
-    icon: 'cloud-done-outline',
-    title: 'Tus datos en Firebase',
-    description: 'Solo tú puedes leer y escribir tu biblioteca.',
-  },
-  {
-    icon: 'search-outline',
-    title: 'Catálogo de libros',
-    description: 'Google Books con Open Library como respaldo.',
-  },
-] as const;
-
 export default function ProfileScreen() {
   const { user, nickname, updateNickname, signOutUser, configured } = useAuth();
   const { books } = useBooks(user?.uid);
@@ -125,18 +112,6 @@ export default function ProfileScreen() {
         </Card>
 
         <Card>
-          {infoRows.map((row) => (
-            <View key={row.title} style={styles.rowItem}>
-              <Ionicons name={row.icon} size={18} color={colors.accent} />
-              <View style={styles.rowText}>
-                <Text style={styles.rowTitle}>{row.title}</Text>
-                <Text style={styles.rowSubtitle}>{row.description}</Text>
-              </View>
-            </View>
-          ))}
-        </Card>
-
-        <Card>
           <View style={[styles.rowItem, styles.rowItemCentered]}>
             <Ionicons name="moon-outline" size={18} color={colors.accent} />
             <View style={styles.rowText}>
@@ -183,7 +158,7 @@ export default function ProfileScreen() {
               <Text style={styles.rowSubtitle}>
                 {appUpdate.checking
                   ? 'Consultando GitHub…'
-                  : updateStatus ?? 'Comprueba si hay un APK nuevo en GitHub.'}
+                  : updateStatus ?? 'Comprueba si hay una versión nueva en GitHub.'}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
