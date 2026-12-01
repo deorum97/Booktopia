@@ -41,7 +41,7 @@ export function UpdateModal({
 
   function handleDownload() {
     if (!update) return;
-    void Linking.openURL(update.downloadUrl);
+    void Linking.openURL(update.pageUrl);
     onDismiss();
   }
 
@@ -60,7 +60,8 @@ export function UpdateModal({
       </View>
 
       <Text style={styles.message}>
-        Descarga el APK desde GitHub e instálalo encima: tu biblioteca se queda como está.
+        Se abrirá la versión en GitHub: pulsa Booktopia.apk para descargarlo e instálalo encima. Tu
+        biblioteca se queda como está.
       </Text>
 
       {notes.length > 0 ? (
@@ -79,7 +80,7 @@ export function UpdateModal({
           <Button label="Más tarde" variant="secondary" onPress={onDismiss} />
         </View>
         <View style={styles.action}>
-          <Button label="Descargar" icon="download-outline" onPress={handleDownload} />
+          <Button label="Ir a GitHub" icon="logo-github" onPress={handleDownload} />
         </View>
       </View>
     </ModalShell>

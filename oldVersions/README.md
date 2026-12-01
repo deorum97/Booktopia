@@ -6,6 +6,8 @@ La versión actual está en el [README principal](../README.md#-descargar).
 
 | Versión | Fecha | APK | Novedades |
 |---|---|---|---|
+| 1.0.15 | 01/12/2026 | [Descargar](https://github.com/deorum97/Booktopia/releases/download/v1.0.15/Booktopia.apk) | [Ver](https://github.com/deorum97/Booktopia/releases/tag/v1.0.15) |
+| 1.0.14 | 29/11/2026 | [Descargar](https://github.com/deorum97/Booktopia/releases/download/v1.0.14/Booktopia.apk) | [Ver](https://github.com/deorum97/Booktopia/releases/tag/v1.0.14) |
 | 1.0.13 | 28/11/2026 | [Descargar](https://github.com/deorum97/Booktopia/releases/download/v1.0.13/Booktopia.apk) | [Ver](https://github.com/deorum97/Booktopia/releases/tag/v1.0.13) |
 
 ## Antes de instalar una versión antigua

@@ -7,6 +7,14 @@ export interface ReleaseNote {
 /** Historial completo, de la más reciente a la más antigua. Al publicar una versión nueva, añade su entrada arriba. */
 export const releaseNotes: ReleaseNote[] = [
   {
+    version: '1.0.16',
+    date: '01/12/2026',
+    changes: [
+      'El aviso de versión nueva abre su página en GitHub: desde ahí pulsas Booktopia.apk para descargarla.',
+      'Perfil más limpio: fuera la tarjeta con detalles técnicos de la app.',
+    ],
+  },
+  {
     version: '1.0.15',
     date: '01/12/2026',
     changes: [

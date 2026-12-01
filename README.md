@@ -37,6 +37,13 @@ Funciona en Android 7 o superior, en móviles de 64 y de 32 bits.
 
 ## 📝 Versiones
 
+### 1.0.16 · 01/12/2026
+- El aviso de versión nueva abre la página de la versión en GitHub para descargar el APK desde ahí.
+- Perfil sin la tarjeta de detalles técnicos.
+
+### 1.0.15 · 01/12/2026
+- Nueva pestaña **En común** en la biblioteca de un amigo: los libros que tenéis los dos, con el estado y la puntuación de cada uno.
+
 ### 1.0.14 · 29/11/2026
 - La app avisa al abrirla cuando hay una versión nueva y deja descargar el APK desde GitHub.
 - Nueva opción **Buscar actualizaciones** en Perfil.
