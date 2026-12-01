@@ -10,8 +10,7 @@ export const releasesPageUrl = `https://github.com/${UPDATE_REPO}/releases/lates
 
 export interface AppUpdate {
   version: string;
-  /** Enlace directo al .apk de la release o, si no lleva ninguno, a la página de la release. */
-  downloadUrl: string;
+  /** Página de la release en GitHub; desde ahí se pulsa el .apk para descargarlo. */
   pageUrl: string;
   notes: string;
   publishedAt: string | null;
@@ -24,7 +23,6 @@ interface GitHubRelease {
   draft?: boolean;
   prerelease?: boolean;
   published_at?: string | null;
-  assets?: { name?: string; browser_download_url?: string }[];
 }
 
 /** "v1.0.14" → [1, 0, 14]. Ignora sufijos como "-beta". */
@@ -69,13 +67,9 @@ export async function checkForUpdate(): Promise<AppUpdate | null> {
     if (!release.tag_name || release.draft || release.prerelease) return null;
     if (compareVersions(release.tag_name, currentVersion) <= 0) return null;
 
-    const pageUrl = release.html_url || releasesPageUrl;
-    const apk = release.assets?.find((asset) => asset.name?.toLowerCase().endsWith('.apk'));
-
     return {
       version: release.tag_name.replace(/^v/i, ''),
-      downloadUrl: apk?.browser_download_url || pageUrl,
-      pageUrl,
+      pageUrl: release.html_url || releasesPageUrl,
       notes: (release.body ?? '').trim(),
       publishedAt: release.published_at ?? null,
     };
